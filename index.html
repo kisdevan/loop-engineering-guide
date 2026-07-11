@@ -1,0 +1,726 @@
+<title>Loop Engineering 실습 가이드북</title>
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --bg:#E7E9EA; --surface:#F2F3F4; --surface-2:#FBFBFC;
+    --ink:#171A21; --ink-soft:#4C525E; --ink-faint:#727986;
+    --line:#D3D7DC; --line-soft:#E1E4E8;
+    --accent:#B4640E; --accent-strong:#9A5309; --accent-tint:rgba(180,100,14,.10);
+    --verify:#1C7A57; --verify-tint:rgba(28,122,87,.12);
+    --warn:#B0421B; --warn-tint:rgba(176,66,27,.10);
+    --code-bg:#14161D; --code-ink:#DDE1E8; --code-line:#262A34; --code-comment:#7f8794; --code-accent:#EBA24A; --code-str:#7FB89A; --code-dot:#39404d;
+    --shadow:0 1px 2px rgba(20,22,29,.06),0 8px 24px -12px rgba(20,22,29,.14);
+    --ff-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+    --ff-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --ff-mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --maxw:74ch; --sidebar:270px; --radius:10px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0F1117; --surface:#161923; --surface-2:#1D212B;
+      --ink:#E9EAEE; --ink-soft:#A2A8B4; --ink-faint:#7C8390;
+      --line:#282D38; --line-soft:#20242E;
+      --accent:#EBA24A; --accent-strong:#F0B166; --accent-tint:rgba(235,162,74,.12);
+      --verify:#4FB58C; --verify-tint:rgba(79,181,140,.14);
+      --warn:#E8794A; --warn-tint:rgba(232,121,74,.13);
+      --code-bg:#0A0C11; --code-line:#1c212b;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -14px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#E7E9EA; --surface:#F2F3F4; --surface-2:#FBFBFC;
+    --ink:#171A21; --ink-soft:#4C525E; --ink-faint:#727986;
+    --line:#D3D7DC; --line-soft:#E1E4E8;
+    --accent:#B4640E; --accent-strong:#9A5309; --accent-tint:rgba(180,100,14,.10);
+    --verify:#1C7A57; --verify-tint:rgba(28,122,87,.12);
+    --warn:#B0421B; --warn-tint:rgba(176,66,27,.10);
+    --code-bg:#14161D; --code-line:#262A34;
+    --shadow:0 1px 2px rgba(20,22,29,.06),0 8px 24px -12px rgba(20,22,29,.14);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0F1117; --surface:#161923; --surface-2:#1D212B;
+    --ink:#E9EAEE; --ink-soft:#A2A8B4; --ink-faint:#7C8390;
+    --line:#282D38; --line-soft:#20242E;
+    --accent:#EBA24A; --accent-strong:#F0B166; --accent-tint:rgba(235,162,74,.12);
+    --verify:#4FB58C; --verify-tint:rgba(79,181,140,.14);
+    --warn:#E8794A; --warn-tint:rgba(232,121,74,.13);
+    --code-bg:#0A0C11; --code-line:#1c212b;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -14px rgba(0,0,0,.6);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff-sans);
+    font-size:16.5px;line-height:1.68;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+
+  /* ============ LAYOUT SHELL ============ */
+  .shell{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:100vh}
+  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--surface);
+    border-right:1px solid var(--line);padding:26px 18px 40px;}
+  .content{min-width:0;padding:0 clamp(20px,5vw,64px) 120px}
+  .wrap{max-width:var(--maxw);margin:0 auto}
+
+  /* ============ SIDEBAR ============ */
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:26px;padding:0 6px}
+  .brand .glyph{flex:none}
+  .brand b{font-family:var(--ff-serif);font-weight:600;font-size:1.08rem;letter-spacing:.01em;line-height:1.15}
+  .brand small{display:block;font-family:var(--ff-mono);font-size:.62rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);margin-top:3px}
+  nav.toc{display:flex;flex-direction:column;gap:1px}
+  nav.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink-soft);
+    font-size:.9rem;padding:8px 10px;border-radius:7px;line-height:1.3;transition:background .15s,color .15s}
+  nav.toc a .n{font-family:var(--ff-mono);font-size:.72rem;color:var(--ink-faint);width:1.5em;flex:none}
+  nav.toc a:hover{background:var(--accent-tint);color:var(--ink)}
+  nav.toc a.active{background:var(--accent-tint);color:var(--accent-strong);font-weight:600}
+  nav.toc a.active .n{color:var(--accent)}
+  .side-foot{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:.74rem;color:var(--ink-faint);padding-left:10px;line-height:1.55}
+
+  /* ============ TOPBAR (mobile) ============ */
+  .topbar{display:none;position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+    align-items:center;gap:12px;padding:11px 16px}
+  .topbar .brand{margin:0}
+  .hamb{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+    width:38px;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+    color:var(--ink);cursor:pointer}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:45}
+
+  /* ============ THEME TOGGLE ============ */
+  .theme-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink-soft);border-radius:8px;padding:6px 11px;
+    font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.06em;cursor:pointer;transition:.15s}
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+  .side-theme{margin:2px 6px 20px}
+
+  /* ============ HERO ============ */
+  .hero{padding:clamp(48px,9vh,104px) 0 46px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--accent);display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--accent);display:inline-block}
+  h1.title{font-family:var(--ff-serif);font-weight:600;font-size:clamp(2.15rem,5.4vw,3.4rem);
+    line-height:1.08;letter-spacing:-.015em;margin:0 0 22px;text-wrap:balance}
+  h1.title em{font-style:italic;color:var(--accent-strong)}
+  .lede{font-size:1.16rem;line-height:1.6;color:var(--ink-soft);max-width:60ch;margin:0 0 30px}
+  .lede b{color:var(--ink);font-weight:600}
+  .hero-loop{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:6px}
+  .stat-row{display:flex;flex-wrap:wrap;gap:26px;margin-top:38px;padding-top:30px;border-top:1px dashed var(--line)}
+  .stat b{font-family:var(--ff-serif);font-size:1.7rem;font-weight:600;color:var(--ink);display:block;
+    font-variant-numeric:tabular-nums;line-height:1}
+  .stat span{font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-faint);display:block;margin-top:7px}
+
+  /* rotating loop glyph */
+  .spin{transform-origin:50% 50%;animation:spin 9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+  /* ============ SECTIONS ============ */
+  section{padding:64px 0;border-bottom:1px solid var(--line-soft);scroll-margin-top:20px}
+  .sec-head{margin-bottom:30px}
+  .sec-num{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.2em;color:var(--accent);
+    text-transform:uppercase;display:block;margin-bottom:12px}
+  h2{font-family:var(--ff-serif);font-weight:600;font-size:clamp(1.6rem,3.4vw,2.15rem);
+    line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+  h3{font-family:var(--ff-serif);font-weight:600;font-size:1.28rem;margin:38px 0 12px;letter-spacing:-.005em}
+  h4{font-size:.95rem;margin:26px 0 8px;font-weight:700;color:var(--ink)}
+  p{margin:0 0 16px}
+  .content a{color:var(--accent-strong);text-decoration:underline;text-decoration-color:var(--accent-tint);
+    text-underline-offset:3px;text-decoration-thickness:1.5px}
+  .content a:hover{text-decoration-color:var(--accent)}
+  strong{font-weight:700}
+  .muted{color:var(--ink-soft)}
+  ul,ol{margin:0 0 16px;padding-left:1.3em}
+  li{margin:6px 0}
+  li::marker{color:var(--accent)}
+
+  /* ============ CALLOUTS ============ */
+  .call{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--surface);
+    border-radius:var(--radius);padding:18px 20px;margin:22px 0;font-size:.96rem}
+  .call.key{border-left-color:var(--accent);background:var(--accent-tint)}
+  .call.verify{border-left-color:var(--verify);background:var(--verify-tint)}
+  .call.warn{border-left-color:var(--warn);background:var(--warn-tint)}
+  .call .lbl{font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+    font-weight:700;display:block;margin-bottom:7px}
+  .call.key .lbl{color:var(--accent-strong)} .call.verify .lbl{color:var(--verify)} .call.warn .lbl{color:var(--warn)}
+  .call p:last-child{margin-bottom:0}
+
+  /* ============ TERMINAL / CODE ============ */
+  .term{background:var(--code-bg);border:1px solid var(--code-line);border-radius:var(--radius);
+    margin:18px 0;overflow:hidden;box-shadow:var(--shadow)}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--code-line);
+    background:color-mix(in srgb,var(--code-bg) 82%,#fff 3%)}
+  .term-bar .dot{width:9px;height:9px;border-radius:50%;background:var(--code-dot)}
+  .term-title{font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.08em;color:var(--code-comment);
+    margin-left:4px}
+  .copy{margin-left:auto;font-family:var(--ff-mono);font-size:.66rem;letter-spacing:.06em;
+    background:transparent;border:1px solid var(--code-line);color:var(--code-comment);
+    border-radius:6px;padding:4px 9px;cursor:pointer;transition:.15s}
+  .copy:hover{color:var(--code-accent);border-color:var(--code-accent)}
+  .copy.done{color:var(--code-str);border-color:var(--code-str)}
+  .term pre{margin:0;padding:15px 16px;overflow-x:auto}
+  .term code{font-family:var(--ff-mono);font-size:.82rem;line-height:1.7;color:var(--code-ink);white-space:pre}
+  .term .c{color:var(--code-comment)}      /* comment */
+  .term .k{color:var(--code-accent)}       /* keyword/command */
+  .term .s{color:var(--code-str)}          /* string */
+  code.inline{font-family:var(--ff-mono);font-size:.86em;background:var(--accent-tint);
+    color:var(--accent-strong);padding:1px 6px;border-radius:5px}
+
+  /* ============ TABS ============ */
+  .tabs{margin:26px 0}
+  .tablist{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:0}
+  .tab{font-family:var(--ff-mono);font-size:.82rem;letter-spacing:.02em;border:1px solid transparent;
+    border-bottom:none;background:transparent;color:var(--ink-faint);padding:11px 16px 12px;
+    cursor:pointer;border-radius:9px 9px 0 0;position:relative;top:1px;transition:.15s;display:flex;gap:8px;align-items:center}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--accent-strong);background:var(--surface);
+    border-color:var(--line);font-weight:600}
+  .tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--surface)}
+  .tab .cli-dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.85}
+  .panel{border:1px solid var(--line);border-top:none;background:var(--surface);
+    border-radius:0 0 var(--radius) var(--radius);padding:26px 24px}
+  .panel[hidden]{display:none}
+  .panel h4:first-child{margin-top:0}
+  .step{display:flex;gap:14px;margin:0 0 6px}
+  .step-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-tint);
+    color:var(--accent-strong);font-family:var(--ff-mono);font-size:.78rem;font-weight:700;
+    display:flex;align-items:center;justify-content:center;margin-top:2px;font-variant-numeric:tabular-nums}
+  .step-body{min-width:0;flex:1}
+  .step-body h4{margin:2px 0 4px}
+  .panel .term{margin-top:8px}
+  .chip{display:inline-block;font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.05em;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--ink-soft);
+    border-radius:100px;padding:3px 10px;margin:0 5px 6px 0}
+  .chip.rec{border-color:var(--accent);color:var(--accent-strong);background:var(--accent-tint)}
+
+  /* ============ DIAGRAM (fresh context loop) ============ */
+  .flow{display:flex;flex-direction:column;gap:0;margin:24px 0;align-items:center}
+  .flow-box{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 18px}
+  .flow-box .ft{font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:8px;display:block}
+  .flow-box ol{margin:0;padding-left:1.2em;font-size:.9rem}
+  .flow-arrow{color:var(--ink-faint);font-family:var(--ff-mono);font-size:.8rem;padding:10px 0;display:flex;
+    align-items:center;gap:8px}
+
+  /* ============ COMPARE TABLE / CARDS ============ */
+  .scroll-x{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:var(--radius)}
+  table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  thead th{background:var(--surface);font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-faint);font-weight:600;position:sticky;top:0}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--accent-tint)}
+  td .nm{font-family:var(--ff-mono);font-size:.82rem;color:var(--accent-strong);font-weight:600}
+  td.metric{font-variant-numeric:tabular-nums}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:22px 0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px}
+  .card .kicker{font-family:var(--ff-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:8px}
+  .card h4{margin:0 0 8px;font-family:var(--ff-serif);font-size:1.08rem;font-weight:600}
+  .card p{font-size:.86rem;color:var(--ink-soft);margin:0}
+  .card .big{font-family:var(--ff-serif);font-size:1.5rem;font-weight:600;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+
+  /* parts list */
+  .parts{display:flex;flex-direction:column;gap:12px;margin:22px 0;counter-reset:p}
+  .part{display:flex;gap:16px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 18px}
+  .part::before{counter-increment:p;content:counter(p);font-family:var(--ff-mono);font-weight:700;
+    color:var(--accent);font-size:1.1rem;flex:none;width:1.4em;text-align:right}
+  .part .pt{font-weight:700;display:block;margin-bottom:3px}
+  .part small{color:var(--ink-soft);font-size:.9rem}
+  .part.gate{border-color:var(--verify);background:var(--verify-tint)}
+  .part.gate::before{color:var(--verify)}
+
+  /* refs */
+  .refcol{columns:2;column-gap:32px}
+  .refcol h4{break-after:avoid}
+  .refcol ul{margin:0 0 14px;font-size:.88rem}
+
+  footer.pg{padding:40px 0 0;color:var(--ink-faint);font-size:.82rem;line-height:1.6}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:960px){
+    .shell{grid-template-columns:1fr}
+    .sidebar{position:fixed;z-index:50;top:0;left:0;width:280px;transform:translateX(-100%);
+      transition:transform .25s ease;box-shadow:var(--shadow)}
+    .sidebar.open{transform:translateX(0)}
+    .topbar{display:flex}
+    .content{padding-top:8px}
+    .refcol{columns:1}
+  }
+  @media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+</style>
+
+<!-- MOBILE TOPBAR -->
+<div class="topbar">
+  <span class="brand" style="margin:0">
+    <svg class="glyph" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="spin"><path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><path d="M17.5 3.5v3.2h-3.2" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+    <b style="font-size:.98rem">Loop Engineering</b>
+  </span>
+  <button class="hamb" id="hamb" aria-label="목차 열기" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<div class="shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg class="glyph" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g class="spin"><path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><path d="M17.5 3.5v3.2h-3.2" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <span><b>Loop Engineering</b><small>실습 가이드북</small></span>
+    </div>
+    <div class="side-theme"><button class="theme-btn" id="theme">◐ 테마</button></div>
+    <nav class="toc" id="toc">
+      <a href="#intro"><span class="n">01</span> 개념 — 왜 되는가</a>
+      <a href="#start"><span class="n">02</span> 5분 첫 루프</a>
+      <a href="#setup"><span class="n">03</span> 실제 세팅 · 3종</a>
+      <a href="#parts"><span class="n">04</span> 루프의 5대 부품</a>
+      <a href="#tools"><span class="n">05</span> 도구 카탈로그</a>
+      <a href="#cases"><span class="n">06</span> 실전 사례</a>
+      <a href="#safety"><span class="n">07</span> 안전 &amp; 한계</a>
+      <a href="#refs"><span class="n">08</span> 출처</a>
+    </nav>
+    <div class="side-foot">
+      리서치 정리 · 2026-07-11<br>
+      명령·플래그는 버전에 따라 달라질 수 있습니다. 실행 전 <code class="inline" style="font-size:.7rem">--help</code> 확인.
+    </div>
+  </aside>
+
+  <!-- ============ CONTENT ============ -->
+  <main class="content">
+    <div class="wrap">
+
+      <!-- HERO -->
+      <header class="hero" id="top">
+        <div class="eyebrow">Autonomous Coding Loops · 현장 매뉴얼</div>
+        <h1 class="title">당신이 자는 동안, <em>루프는 계속 커밋한다</em></h1>
+        <p class="lede"><b>Loop engineering</b>은 프롬프트를 매 턴 손으로 넣는 대신 <b>루프 자체를 설계</b>하는 일입니다. 무엇을 할지·어떻게 검증할지·언제 멈출지를 미리 정해두면, 에이전트는 밤새 스스로 반복하며 진행 상황을 <b>컨텍스트가 아니라 파일과 git</b>에 남깁니다. 이 가이드는 개념을 잡고 → 5분 만에 직접 돌려보고 → <b>Codex · opencode · Claude Code 각각 실제로 세팅</b>하는 데까지 데려갑니다.</p>
+        <div class="hero-loop">
+          <div class="term" style="margin:0;max-width:520px;width:100%">
+            <div class="term-bar"><span class="dot"></span><span class="term-title">ralph.sh — 이게 전부입니다</span></div>
+            <pre><code><span class="k">while</span> :; <span class="k">do</span>
+  cat PROMPT.md | <span class="k">codex</span> exec --full-auto   <span class="c"># 매 반복 = 깨끗한 새 에이전트</span>
+  grep -q <span class="s">'[ ]'</span> fix_plan.md || <span class="k">break</span>  <span class="c"># 남은 일 없으면 종료</span>
+<span class="k">done</span></code></pre>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><b>1,545</b><span>프로덕션 커밋 (79% 자율)</span></div>
+          <div class="stat"><b>102</b><span>1주간 shipping한 기능</span></div>
+          <div class="stat"><b>$23</b><span>야간 47커밋 리팩터 비용</span></div>
+          <div class="stat"><b>3</b><span>이 가이드가 세팅하는 CLI</span></div>
+        </div>
+      </header>
+
+      <!-- 01 개념 -->
+      <section id="intro">
+        <div class="sec-head"><span class="sec-num">01 — Concept</span>
+          <h2>루프가 도는 이유는 "망각" 때문이다</h2></div>
+        <p>긴 에이전트 세션은 컨텍스트 창이 옛 추론·막다른 길·낡은 파일 내용으로 차면서 성능이 <strong>저하(degrade)</strong>됩니다. Ralph 기법(2025년 Geoffrey Huntley가 <em>Simpsons</em>의 Ralph Wiggum에서 이름을 땄습니다)은 이걸 통째로 회피합니다 — <strong>매 반복이 "현재 파일 상태를 새로 읽는 깨끗한 에이전트"</strong>입니다.</p>
+
+        <div class="flow" aria-hidden="true">
+          <div class="flow-box"><span class="ft">반복 N — 깨끗한 새 에이전트</span>
+            <ol><li>파일(스펙·진행상태·코드)을 읽는다</li><li>딱 하나의 작업을 한다</li><li>커밋한다 &nbsp;<span class="muted">← git = 기억</span></li><li>종료한다 &nbsp;<span class="muted">← 컨텍스트 소멸</span></li></ol></div>
+          <div class="flow-arrow">↓ &nbsp;파일만 남고, 처음부터 다시</div>
+          <div class="flow-box"><span class="ft">반복 N+1 — 또 다른 깨끗한 에이전트</span>
+            <ol><li>바뀐 파일을 새로 읽고 다음 작업을 이어간다…</li></ol></div>
+        </div>
+
+        <h3>세 가지 "엔지니어링"</h3>
+        <div class="scroll-x">
+          <table><thead><tr><th>구분</th><th>최적화 대상</th><th>비유</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Prompt</strong> engineering</td><td>한 번의 프롬프트 문장</td><td>질문을 잘 하기</td></tr>
+            <tr><td><strong>Context</strong> engineering</td><td>컨텍스트 창에 뭘 넣을지</td><td>책상에 필요한 자료 깔기</td></tr>
+            <tr><td><strong>Loop</strong> engineering</td><td>에이전트의 실행 루프 전체</td><td>직원에게 프로세스와 검수 기준을 주고 자율 반복시키기</td></tr>
+          </tbody></table>
+        </div>
+
+        <div class="call key"><span class="lbl">이 책에서 하나만 가져간다면</span>
+          <p>루프 자체는 쉽습니다. 진짜 어려운 것 — 그리고 가치를 만드는 것 — 은 <strong>디스패처</strong>("다음에 뭘 시킬지")와 <strong>검증 게이트</strong>("됐는지를 AI가 스스로 판단하지 못하게")입니다. <span class="muted">— Amplitude 실전 회고</span></p></div>
+      </section>
+
+      <!-- 02 첫 루프 -->
+      <section id="start">
+        <div class="sec-head"><span class="sec-num">02 — Hands-on</span>
+          <h2>5분 만에 첫 루프 돌리기</h2></div>
+        <p>프레임워크 없이 <strong>루프의 본질</strong>을 손으로 체감합니다. CLI 하나(아무거나)면 됩니다. <strong>반드시 빈 실습 저장소에서</strong> 하세요.</p>
+
+        <div class="step"><span class="step-n">1</span><div class="step-body"><h4>실습 폴더 &amp; git 초기화</h4></div></div>
+        <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">bash</span></div>
+        <pre><code>mkdir ralph-hello && cd ralph-hello && git init</code></pre></div>
+
+        <div class="step"><span class="step-n">2</span><div class="step-body"><h4>지시와 할 일을 "파일"로 쓴다</h4>
+        <p class="muted" style="font-size:.9rem;margin:2px 0 0">에이전트의 뇌 = 이 두 파일 + 커밋입니다.</p></div></div>
+        <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">PROMPT.md</span></div>
+        <pre><code><span class="c"># 미션</span>
+간단한 CLI 할 일 앱을 Python으로 만든다.
+
+<span class="c"># 규칙</span>
+- @fix_plan.md 에서 [ ] 인 항목 중 "맨 위 하나"만 구현한다.
+- 구현 후 테스트를 추가하고 `pytest` 가 통과해야 한다.
+- 완료 항목은 [x] 로 바꾸고 git commit 한다.
+- 모든 항목이 [x] 면 아무것도 하지 말고 "ALL DONE" 만 출력한다.</code></pre></div>
+        <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">fix_plan.md</span></div>
+        <pre><code>- [ ] add.py: 할 일 추가 + 테스트
+- [ ] list.py: 목록 출력 + 테스트
+- [ ] done.py: 완료 처리 + 테스트</code></pre></div>
+
+        <div class="step"><span class="step-n">3</span><div class="step-body"><h4>루프 스크립트 — loop engineering의 알맹이</h4></div></div>
+        <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">ralph.sh</span></div>
+        <pre><code><span class="c">#!/usr/bin/env bash</span>
+<span class="k">set</span> -euo pipefail
+MAX=${1:-8}                       <span class="c"># 안전장치: 최대 반복</span>
+<span class="k">for</span> i in $(seq 1 <span class="s">"$MAX"</span>); <span class="k">do</span>
+  echo <span class="s">"===== 반복 $i / $MAX ====="</span>
+  <span class="c"># ▼ 가진 CLI 한 줄로 교체 (03장에서 각각 세팅) ▼</span>
+  cat PROMPT.md | claude -p --dangerously-skip-permissions   <span class="c"># Claude Code</span>
+  <span class="c"># cat PROMPT.md | codex exec --full-auto                   # Codex</span>
+  <span class="c"># opencode run "$(cat PROMPT.md)"                          # opencode</span>
+  grep -q <span class="s">'[ ]'</span> fix_plan.md || { echo <span class="s">"✅ 완료"</span>; <span class="k">break</span>; }
+<span class="k">done</span></code></pre></div>
+
+        <div class="step"><span class="step-n">4</span><div class="step-body"><h4>돌리고, 다른 터미널에서 지켜본다</h4></div></div>
+        <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">bash</span></div>
+        <pre><code>chmod +x ralph.sh && ./ralph.sh 8
+<span class="c"># 관찰용 (다른 창):</span>
+watch -n 2 <span class="s">'git log --oneline; echo; cat fix_plan.md'</span></code></pre></div>
+        <div class="call"><span class="lbl">방금 무슨 일이?</span><p>에이전트는 자기가 이전에 뭘 했는지 <strong>기억하지 못합니다.</strong> 오직 <code class="inline">fix_plan.md</code>와 커밋을 보고 "이건 됐네, 다음 거"를 판단합니다. 축하합니다 — 루프 엔지니어링의 100%를 경험했습니다. 나머지는 전부 이걸 <strong>안전하고 강하게</strong> 만드는 이야기입니다.</p></div>
+      </section>
+
+      <!-- 03 실제 세팅 (핵심) -->
+      <section id="setup">
+        <div class="sec-head"><span class="sec-num">03 — Real setup</span>
+          <h2>실제 세팅 · Codex / opencode / Claude Code</h2></div>
+        <p>탭을 골라 당신의 CLI를 <strong>설치 → 인증 → 무인 실행 검증 → 루프 스크립트 → 검증 게이트 → 바로 쓰는 OSS 도구</strong> 순서로 세팅하세요. 세 탭 모두 위의 <code class="inline">PROMPT.md</code> / <code class="inline">fix_plan.md</code>를 그대로 씁니다 — <strong>루프 프롬프트는 에이전트에 무관</strong>합니다.</p>
+
+        <div class="tabs">
+          <div class="tablist" role="tablist" aria-label="CLI 선택">
+            <button class="tab" role="tab" id="tab-codex"    aria-controls="p-codex"    aria-selected="true"><span class="cli-dot" style="color:var(--verify)"></span>OpenAI Codex</button>
+            <button class="tab" role="tab" id="tab-opencode" aria-controls="p-opencode" aria-selected="false"><span class="cli-dot" style="color:var(--accent)"></span>opencode</button>
+            <button class="tab" role="tab" id="tab-claude"   aria-controls="p-claude"   aria-selected="false"><span class="cli-dot" style="color:var(--warn)"></span>Claude Code</button>
+          </div>
+
+          <!-- CODEX PANEL -->
+          <div class="panel" id="p-codex" role="tabpanel" aria-labelledby="tab-codex">
+            <div class="step"><span class="step-n">1</span><div class="step-body"><h4>설치 <span class="muted" style="font-weight:400;font-size:.85rem">· Node 22+ 필요</span></h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">install</span></div>
+            <pre><code>npm install -g @openai/codex
+<span class="c"># 또는</span>  brew install codex
+codex --version</code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">2</span><div class="step-body"><h4>인증</h4>
+            <p class="muted" style="font-size:.88rem;margin:0 0 2px">ChatGPT 계정 로그인(Plus/Pro 구독 재사용) 또는 API 키.</p>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">auth</span></div>
+            <pre><code>codex login              <span class="c"># 브라우저로 ChatGPT 로그인</span>
+<span class="c"># 또는 자동화/CI 용:</span>
+export OPENAI_API_KEY=<span class="s">"sk-..."</span></code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">3</span><div class="step-body"><h4>무인 실행 검증 <span class="muted" style="font-weight:400;font-size:.85rem">· <code class="inline">exec</code> = 비대화형</span></h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">smoke test</span></div>
+            <pre><code>codex exec <span class="s">"print hello in a new file hello.txt"</span> --full-auto</code></pre></div>
+            <p class="muted" style="font-size:.84rem;margin:6px 0 0">승인 모드: <code class="inline">suggest</code> → <code class="inline">auto-edit</code> → <code class="inline">--full-auto</code>. 무인 루프엔 <code class="inline">--full-auto</code>. 정확한 플래그는 <code class="inline">codex exec --help</code>로 확인.</p></div></div>
+
+            <div class="step"><span class="step-n">4</span><div class="step-body"><h4>루프 스크립트</h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">ralph.sh — Codex</span><button class="copy" type="button">복사</button></div>
+            <pre><code>MAX=${1:-15}
+<span class="k">for</span> i in $(seq 1 <span class="s">"$MAX"</span>); <span class="k">do</span>
+  cat PROMPT.md | codex exec --full-auto
+  pytest -q && ! grep -q <span class="s">'[ ]'</span> fix_plan.md && { echo <span class="s">"✅ done"</span>; <span class="k">break</span>; }
+<span class="k">done</span></code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">5</span><div class="step-body"><h4>검증 게이트</h4>
+            <p style="font-size:.9rem;margin:0">Codex는 저장소의 <code class="inline">AGENTS.md</code>를 읽습니다. 여기에 <strong>완료 정의와 반드시 실행할 테스트 명령</strong>을 못 박고, 루프 스크립트에서 <code class="inline">pytest</code> 종료코드로 완료를 판정하세요(위 4번). 모델의 자기 신고가 아니라 <strong>프로세스 종료코드</strong>가 진실입니다.</p></div></div>
+
+            <div class="step"><span class="step-n">6</span><div class="step-body"><h4>바로 쓰는 OSS 도구</h4>
+            <p><span class="chip rec">SmolNero/ralphex</span> ChatGPT Pro + opencode OAuth로 <strong>무비용</strong> Codex 루프 · <span class="chip rec">umputun/ralphex</span> <code class="inline">--codex</code>, 4단계 리뷰 파이프라인·웹 대시보드 · <span class="chip">Th0rgal/open-ralph-wiggum</span> <code class="inline">--agent codex</code> · <span class="chip">nsoderberg/ralph-codex</span></p></div></div>
+          </div>
+
+          <!-- OPENCODE PANEL -->
+          <div class="panel" id="p-opencode" role="tabpanel" aria-labelledby="tab-opencode" hidden>
+            <div class="step"><span class="step-n">1</span><div class="step-body"><h4>설치</h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">install</span></div>
+            <pre><code>curl -fsSL https://opencode.ai/install | bash
+<span class="c"># 또는</span>  brew install sst/tap/opencode
+<span class="c"># 또는</span>  npm install -g opencode-ai
+opencode --version</code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">2</span><div class="step-body"><h4>인증 <span class="muted" style="font-weight:400;font-size:.85rem">· 75+ 프로바이더</span></h4>
+            <p class="muted" style="font-size:.88rem;margin:0 0 2px">Anthropic·OpenAI·Google 키, 또는 <strong>ChatGPT / Claude Pro OAuth로 기존 구독 재사용</strong>. 자격증명은 <code class="inline">~/.local/share/opencode/auth.json</code>.</p>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">auth</span></div>
+            <pre><code>opencode auth login       <span class="c"># 프로바이더 선택 후 안내대로</span></code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">3</span><div class="step-body"><h4>무인 실행 검증 <span class="muted" style="font-weight:400;font-size:.85rem">· <code class="inline">run</code> = 비대화형</span></h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">smoke test</span></div>
+            <pre><code>opencode run <span class="s">"create hello.txt that says hello"</span></code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">4</span><div class="step-body"><h4>루프 스크립트</h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">ralph.sh — opencode</span><button class="copy" type="button">복사</button></div>
+            <pre><code>MAX=${1:-15}
+<span class="k">for</span> i in $(seq 1 <span class="s">"$MAX"</span>); <span class="k">do</span>
+  opencode run <span class="s">"$(cat PROMPT.md)"</span>
+  pytest -q && ! grep -q <span class="s">'[ ]'</span> fix_plan.md && { echo <span class="s">"✅ done"</span>; <span class="k">break</span>; }
+<span class="k">done</span></code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">5</span><div class="step-body"><h4>검증 게이트</h4>
+            <p style="font-size:.9rem;margin:0">opencode도 <code class="inline">AGENTS.md</code>를 읽습니다. 완료 기준·테스트 명령을 여기에 기록하세요. 아래 6번의 <strong>ralph-rlm</strong>를 쓰면 <code class="inline">verify.command</code> 통과가 <strong>완료의 단일 진실</strong>이 되어 자기 신고를 원천 차단합니다.</p></div></div>
+
+            <div class="step"><span class="step-n">6</span><div class="step-body"><h4>바로 쓰는 OSS 도구</h4>
+            <p><span class="chip rec">doeixd/opencode-ralph-rlm</span> Ralph 외부루프 + RLM(거대 참조 검색) 내부루프 + 병렬 스웜 · <span class="chip">ChristianKuri/ralph-and-opencode</span> 매 반복 <code class="inline">AGENTS.md</code>에 학습 갱신 · <span class="chip">Th0rgal/open-ralph-wiggum</span> <code class="inline">--agent opencode</code>(기본)</p>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">ralph-rlm 설치</span></div>
+            <pre><code>npx skills add doeixd/opencode-ralph-rlm
+<span class="c"># 이후 에이전트에게: "setup-opencode-ralph-rlm 스킬로 설치해줘"</span>
+npx @doeixd/opencode-ralph-rlm doctor --worktree .</code></pre></div></div></div>
+          </div>
+
+          <!-- CLAUDE PANEL -->
+          <div class="panel" id="p-claude" role="tabpanel" aria-labelledby="tab-claude" hidden>
+            <div class="step"><span class="step-n">1</span><div class="step-body"><h4>설치</h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">install</span></div>
+            <pre><code>npm install -g @anthropic-ai/claude-code
+claude --version</code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">2</span><div class="step-body"><h4>인증</h4>
+            <p class="muted" style="font-size:.88rem;margin:0 0 2px">최초 실행 시 브라우저 OAuth(Pro/Max 구독) 또는 <code class="inline">ANTHROPIC_API_KEY</code>.</p>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">auth</span></div>
+            <pre><code>claude                    <span class="c"># 최초 실행 → 브라우저 로그인</span></code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">3</span><div class="step-body"><h4>무인 실행 검증 <span class="muted" style="font-weight:400;font-size:.85rem">· <code class="inline">-p</code> = print(헤드리스)</span></h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">smoke test</span></div>
+            <pre><code>claude -p <span class="s">"create hello.txt that says hello"</span> --dangerously-skip-permissions</code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">4</span><div class="step-body"><h4>루프 스크립트</h4>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">ralph.sh — Claude Code</span><button class="copy" type="button">복사</button></div>
+            <pre><code>MAX=${1:-15}
+<span class="k">for</span> i in $(seq 1 <span class="s">"$MAX"</span>); <span class="k">do</span>
+  cat PROMPT.md | claude -p --dangerously-skip-permissions
+  pytest -q && ! grep -q <span class="s">'[ ]'</span> fix_plan.md && { echo <span class="s">"✅ done"</span>; <span class="k">break</span>; }
+<span class="k">done</span></code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">5</span><div class="step-body"><h4>검증 게이트 <span class="muted" style="font-weight:400;font-size:.85rem">· Stop hook</span></h4>
+            <p style="font-size:.9rem;margin:0 0 4px">Claude Code의 킬러 기능: <strong>종료 직전 실제 테스트를 강제 실행</strong>(LLM 토큰 0, 속일 수 없음).</p>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">.claude/settings.json</span><button class="copy" type="button">복사</button></div>
+            <pre><code>{
+  <span class="s">"hooks"</span>: {
+    <span class="s">"Stop"</span>: [{ <span class="s">"matcher"</span>: <span class="s">"*"</span>, <span class="s">"hooks"</span>: [
+      { <span class="s">"type"</span>: <span class="s">"command"</span>, <span class="s">"command"</span>: <span class="s">"pytest -q"</span> }
+    ]}]
+  }
+}</code></pre></div></div></div>
+
+            <div class="step"><span class="step-n">6</span><div class="step-body"><h4>바로 쓰는 OSS 도구</h4>
+            <p><span class="chip rec">selmakcby/loop-engineering</span> 속일 수 없는 검증 게이트(Stop hook + LLM-judge), <code class="inline">/goal /loop /schedule</code> · <span class="chip rec">snarktank/ralph</span> PRD→<code class="inline">prd.json</code> 스토리 단위 · <span class="chip">내장 <code class="inline">/loop</code></span> · <span class="chip">oh-my-claudecode</span> ralph·ultrawork</p>
+            <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">snarktank/ralph 설치</span></div>
+            <pre><code>/plugin marketplace add snarktank/ralph</code></pre></div></div></div>
+          </div>
+        </div>
+
+        <div class="call warn"><span class="lbl">공통 안전 수칙</span><p>세 CLI 모두 무인 루프는 승인 프롬프트를 끄고(<code class="inline">--full-auto</code> / <code class="inline">--dangerously-skip-permissions</code>) 돕니다. <strong>반드시 격리된 git worktree나 실습 저장소에서</strong> 돌리고, <code class="inline">MAX</code> 반복 상한과 비용 상한을 거세요. (→ 07장)</p></div>
+      </section>
+
+      <!-- 04 부품 -->
+      <section id="parts">
+        <div class="sec-head"><span class="sec-num">04 — Components</span>
+          <h2>제대로 된 루프의 5대 부품</h2></div>
+        <p>03장 도구들이 내부적으로 갖춘 것을 직접 만들어 봅니다. 순서대로 없으면 어떤 사고가 나는지 함께 봅니다.</p>
+        <div class="parts">
+          <div class="part"><div><span class="pt">스펙 (SSOT)</span><small>없으면: 매 반복 다른 아키텍처를 상상. → 스펙 파일을 <strong>매 반복 프롬프트가 명시적으로 읽게</strong> 하라(만들어만 두면 무용지물, 실전 리팩터의 65% 원인).</small></div></div>
+          <div class="part"><div><span class="pt">진행상태 파일</span><small>없으면: 같은 일을 반복하거나 놓침. → git 히스토리 + append-only <code class="inline">progress.txt</code> + 체크박스/<code class="inline">prd.json</code>.</small></div></div>
+          <div class="part"><div><span class="pt">디스패처</span><small>없으면: "다음에 뭘?"을 매번 즉흥 결정. → "최우선 미완료 1개"가 기본. 고급: GitHub 이슈 라벨(동시 claim), 분석 기반 랭킹 기회.</small></div></div>
+          <div class="part gate"><div><span class="pt">검증 게이트 &nbsp;⚠️ 가장 중요</span><small><strong>never let the AI verify its own 'done'.</strong> 테스트 가능 → 사람이 정한 <code class="inline">verify.command</code>를 코드로 실행(Claude=Stop hook, opencode=verify.command, goose=reviewer 모델 분리). 테스트 불가 → 별도 LLM-judge + 루브릭, 가능하면 결정론적 플로우로 환원.</small></div></div>
+          <div class="part"><div><span class="pt">안전장치</span><small>없으면: 무한 루프·비용 폭주·메인 오염. → <code class="inline">max_iterations</code>, 토큰/비용 상한, worktree 격리, 시작 시 backpressure check, 완료·막힘 알림.</small></div></div>
+        </div>
+      </section>
+
+      <!-- 05 도구 카탈로그 -->
+      <section id="tools">
+        <div class="sec-head"><span class="sec-num">05 — Catalog</span>
+          <h2>도구 카탈로그</h2></div>
+        <p>계열별 대표 오픈소스. <span class="chip rec" style="margin:0">주황</span>은 각 생태계 추천 시작점입니다.</p>
+        <div class="scroll-x">
+          <table><thead><tr><th>도구</th><th>계열</th><th>지원 에이전트</th><th>한 줄 특징</th></tr></thead>
+          <tbody>
+            <tr><td><span class="nm">selmakcby/loop-engineering</span></td><td>Claude 스킬</td><td>Claude Code</td><td>속일 수 없는 검증 게이트 (Stop hook / LLM-judge)</td></tr>
+            <tr><td><span class="nm">snarktank/ralph</span></td><td>Claude 플러그인</td><td>Claude Code · Amp</td><td>PRD → prd.json 스토리 단위</td></tr>
+            <tr><td><span class="nm">SmolNero/ralphex</span></td><td>Codex 포크</td><td>GPT Codex (opencode OAuth)</td><td>ChatGPT Pro로 무비용 루프</td></tr>
+            <tr><td><span class="nm">umputun/ralphex</span></td><td>Codex/Claude</td><td>Codex · Claude Code (+래퍼)</td><td>4단계 리뷰 파이프라인 · 웹 대시보드 · worktree 병렬</td></tr>
+            <tr><td><span class="nm">doeixd/opencode-ralph-rlm</span></td><td>opencode 플러그인</td><td>opencode</td><td>Ralph 외부루프 + RLM 내부루프 + 스웜</td></tr>
+            <tr><td><span class="nm">ChristianKuri/ralph-and-opencode</span></td><td>opencode</td><td>opencode</td><td>매 반복 AGENTS.md 학습 갱신</td></tr>
+            <tr><td><span class="nm">Th0rgal/open-ralph-wiggum</span></td><td>agnostic 래퍼</td><td>claude·opencode·codex·copilot·cursor·qwen</td><td><code class="inline">--agent</code> 전환 · <code class="inline">--status</code> · <code class="inline">--add-context</code></td></tr>
+            <tr><td><span class="nm">syuya2036/ralph-loop</span></td><td>agnostic</td><td>Claude·Codex·Gemini·Ollama/Qwen</td><td>로컬 모델까지</td></tr>
+            <tr><td><span class="nm">SantanderAI/ralph</span></td><td>agnostic</td><td>Codex·Claude·Gemini·Devin</td><td>순수 Bash/PowerShell, 의존성 0</td></tr>
+            <tr><td><span class="nm">syntax-syndicate/ralph-ai-tui</span></td><td>agnostic TUI</td><td>Claude·opencode·Factory Droid</td><td>Beads/prd.json 연동 · subagent tracing</td></tr>
+            <tr><td><span class="nm">goose (Block)</span></td><td>에이전트 내장</td><td>모델 무관</td><td>worker/reviewer 모델 분리</td></tr>
+            <tr><td><span class="nm">Ralphify + RALPH.md</span></td><td>런타임/표준</td><td>stdin CLI 전부</td><td>이식 가능한 RALPH.md 표준</td></tr>
+          </tbody></table>
+        </div>
+      </section>
+
+      <!-- 06 사례 -->
+      <section id="cases">
+        <div class="sec-head"><span class="sec-num">06 — In the wild</span>
+          <h2>실전 사례</h2></div>
+        <p>수치는 각 저자·블로그의 자체 보고값입니다. Ewerbring·Amplitude 사례는 실패담까지 공개돼 신뢰도가 높습니다.</p>
+        <div class="cards">
+          <div class="card"><div class="kicker">Claude Code · 5주</div><h4>B2B 예약 시스템 — 프로덕션 배포</h4><p><span class="big">1,545</span> 커밋 (79.3% 자율) · 테스트 63→2,196 · 이슈 92.6%가 24h 내 종료. 최대 7개 동시 루프를 GitHub 라벨로 관리.</p></div>
+          <div class="card"><div class="kicker">Claude Code · 1주</div><h4>Amplitude — 스키 앱</h4><p><span class="big">102</span> 기능 shipping. Opportunity Finder가 디스패처, 브라우저 GIF가 검증. "핵심은 루프가 아니라 디스패처와 검증 게이트."</p></div>
+          <div class="card"><div class="kicker">Claude · 야간 무인</div><h4>헬스케어 auth 리팩터</h4><p><span class="big">47</span> 커밋, 전 테스트 통과. 밤 11시 세팅 → 아침 완료. 비용 <strong>$23</strong>, 6–8시간 절약.</p></div>
+          <div class="card"><div class="kicker">bash 루프 · Huntley</div><h4>CURSED 프로그래밍 언어</h4><p>LLVM 백엔드 가진 언어 + 표준 라이브러리 + stage-2 컴파일러를 통짜 생성. 최대 500 병렬 subagent.</p></div>
+        </div>
+        <h3>실패 패턴 — 남의 실수로 배우기</h3>
+        <ul>
+          <li><strong>AI가 자기 완료를 선언</strong> → false completeness. 검증 게이트 필수.</li>
+          <li><strong>스펙을 만들어놓고 참조 안 함</strong> → 리팩터 폭증(추정 65%).</li>
+          <li><strong>Phantom code</strong> → "내가 설계했는데 코드가 어디 있는지 모름". "코드를 안다" → "고객 가치를 딜리버한다"로 역할 재정의.</li>
+          <li>유닛·스캔 다 통과하는 <strong>미묘한 로직 버그</strong>(중복 함수가 다른 값 반환)는 여전히 사람이 디버깅.</li>
+        </ul>
+      </section>
+
+      <!-- 07 안전 -->
+      <section id="safety">
+        <div class="sec-head"><span class="sec-num">07 — Guardrails</span>
+          <h2>안전 · 비용 · 한계</h2></div>
+        <h3>메인 브랜치는 worktree로 격리</h3>
+        <div class="term"><div class="term-bar"><span class="dot"></span><span class="term-title">bash</span><button class="copy" type="button">복사</button></div>
+        <pre><code>git worktree add ../loop-sandbox -b loop/experiment
+cd ../loop-sandbox && ./ralph.sh 20   <span class="c"># 무슨 일이 나도 메인은 안전</span></code></pre></div>
+        <h3>비용 폭주 막기</h3>
+        <p>반복마다 토큰이 <strong>곱해집니다</strong>. 한 실전 사례는 주간 한도의 87%를 소진해 subagent를 저렴한 모델로 다운시프트했습니다. <code class="inline">max_iterations</code> + 비용 상한 + (가능하면) worker/reviewer 모델 분리로 비싼 모델 사용을 최소화하세요.</p>
+        <div class="call warn"><span class="lbl">비판적 관점 · "중요한 것엔 신중히"</span>
+          <p>강한 곳: 데모·그린필드·<strong>잘 테스트되는 코드</strong>. 위험한 곳: 규제·보안 민감 코드, 검증이 어려운 도메인, 유지보수 오너십이 중요한 곳. 핵심 명제 — <strong>검증 게이트가 없으면 loop engineering이 아니라 그냥 도박입니다.</strong></p></div>
+        <h3>시작 전 체크리스트</h3>
+        <ul>
+          <li>격리된 worktree/실습 저장소에서 도는가?</li>
+          <li><code class="inline">max_iterations</code>와 비용 상한을 걸었는가?</li>
+          <li><strong>검증 게이트</strong>가 있는가? (AI 자기 신고 아님)</li>
+          <li>스펙 파일을 매 반복 프롬프트가 읽는가?</li>
+          <li>진행상태가 파일/git에 남는가?</li>
+          <li>작업 단위가 "한 컨텍스트 창"에 들어가는가?</li>
+        </ul>
+      </section>
+
+      <!-- 08 출처 -->
+      <section id="refs" style="border-bottom:none">
+        <div class="sec-head"><span class="sec-num">08 — Sources</span>
+          <h2>출처</h2></div>
+        <div class="refcol">
+          <h4>개념 · 원전</h4>
+          <ul>
+            <li><a href="https://ghuntley.com/ralph/">Ralph as a "software engineer" — Geoffrey Huntley</a></li>
+            <li><a href="https://www.humanlayer.dev/blog/brief-history-of-ralph">A Brief History of Ralph — HumanLayer</a></li>
+            <li><a href="https://lushbinary.com/blog/loop-engineering-ai-coding-agents-guide/">Loop Engineering 가이드 — lushbinary</a></li>
+            <li><a href="https://www.theregister.com/2026/01/27/ralph_wiggum_claude_loops/">The Register — Ralph Wiggum loop</a></li>
+          </ul>
+          <h4>실전 사례</h4>
+          <ul>
+            <li><a href="https://ewerbring.com/blog/work/five-weeks-to-production/">Five weeks to production — Ewerbring</a></li>
+            <li><a href="https://amplitude.com/blog/ralph-loop">Pointing a Ralph Loop at my product — Amplitude</a></li>
+            <li><a href="https://intelligenttools.co/blog/claude-code-unsupervised-8-hours-ralph-loop">47 Commits While I Slept — intelligenttools</a></li>
+            <li><a href="https://stacktoheap.com/blog/2026/02/23/how-i-code-from-the-gym-part-4/">SDK 마이그레이션 사례 — StackToHeap</a></li>
+          </ul>
+          <h4>Codex</h4>
+          <ul>
+            <li><a href="https://developers.openai.com/codex/cli">Codex CLI 공식 문서</a> · <a href="https://www.npmjs.com/package/@openai/codex">@openai/codex (npm)</a></li>
+            <li><a href="https://github.com/umputun/ralphex">umputun/ralphex</a> · <a href="https://github.com/SmolNero/ralphex">SmolNero/ralphex</a> · <a href="https://github.com/nsoderberg/ralph-codex">nsoderberg/ralph-codex</a></li>
+          </ul>
+          <h4>opencode</h4>
+          <ul>
+            <li><a href="https://opencode.ai/docs/cli/">opencode CLI 문서</a></li>
+            <li><a href="https://github.com/doeixd/opencode-ralph-rlm">doeixd/opencode-ralph-rlm</a> · <a href="https://github.com/ChristianKuri/ralph-and-opencode">ChristianKuri/ralph-and-opencode</a></li>
+          </ul>
+          <h4>Claude Code</h4>
+          <ul>
+            <li><a href="https://github.com/selmakcby/loop-engineering">selmakcby/loop-engineering</a> · <a href="https://github.com/snarktank/ralph">snarktank/ralph</a></li>
+          </ul>
+          <h4>agnostic · 큐레이션 · 비판</h4>
+          <ul>
+            <li><a href="https://github.com/Th0rgal/open-ralph-wiggum">Th0rgal/open-ralph-wiggum</a> · <a href="https://github.com/syntax-syndicate/ralph-ai-tui">ralph-ai-tui</a> · <a href="https://github.com/SantanderAI/ralph">SantanderAI/ralph</a></li>
+            <li><a href="https://goose-docs.ai/docs/tutorials/ralph-loop/">goose Ralph Loop</a> · <a href="https://ralphify.co/">Ralphify</a></li>
+            <li><a href="https://github.com/bradAGI/awesome-cli-coding-agents">awesome-cli-coding-agents</a></li>
+            <li><a href="https://itnext.io/ralph-loop-is-innovative-i-wouldnt-use-it-for-anything-that-matters-cd92f2f0df2e">"I Wouldn't Use It for Anything That Matters" — Simon Wang</a></li>
+          </ul>
+        </div>
+        <footer class="pg">
+          이 가이드북은 공개 블로그·GitHub 저장소·공식 문서를 리서치해 정리했습니다. 각 도구의 정확한 명령·플래그·설치법은 버전에 따라 달라지므로 실행 전 해당 저장소 README와 <code class="inline">--help</code>를 확인하세요. 성능 수치는 대부분 각 저자의 자체 보고값입니다. · 2026-07-11
+        </footer>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  /* ---- theme toggle ---- */
+  function stored(){try{return localStorage.getItem('le-theme')}catch(e){return null}}
+  function save(v){try{localStorage.setItem('le-theme',v)}catch(e){}}
+  var init=stored(); if(init){root.setAttribute('data-theme',init);}
+  var tbtn=document.getElementById('theme');
+  function cur(){ if(root.getAttribute('data-theme'))return root.getAttribute('data-theme');
+    return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; }
+  tbtn && tbtn.addEventListener('click',function(){
+    var next=cur()==='dark'?'light':'dark'; root.setAttribute('data-theme',next); save(next);
+  });
+
+  /* ---- mobile drawer ---- */
+  var sb=document.getElementById('sidebar'), hamb=document.getElementById('hamb'), scrim=document.getElementById('scrim');
+  function openMenu(o){ sb.classList.toggle('open',o); scrim.style.display=o?'block':'none';
+    hamb&&hamb.setAttribute('aria-expanded',o?'true':'false'); }
+  hamb&&hamb.addEventListener('click',function(){openMenu(!sb.classList.contains('open'))});
+  scrim&&scrim.addEventListener('click',function(){openMenu(false)});
+
+  /* ---- tabs ---- */
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function selectTab(t){
+    tabs.forEach(function(x){
+      var on=x===t; x.setAttribute('aria-selected',on?'true':'false');
+      var p=document.getElementById(x.getAttribute('aria-controls')); if(p)p.hidden=!on;
+    });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){selectTab(t)});
+    t.addEventListener('keydown',function(e){
+      var i=tabs.indexOf(t);
+      if(e.key==='ArrowRight'){e.preventDefault();var n=tabs[(i+1)%tabs.length];n.focus();selectTab(n);}
+      if(e.key==='ArrowLeft'){e.preventDefault();var n=tabs[(i-1+tabs.length)%tabs.length];n.focus();selectTab(n);}
+    });
+  });
+
+  /* ---- copy buttons ---- */
+  [].slice.call(document.querySelectorAll('.copy')).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var term=btn.closest('.term'), code=term&&term.querySelector('code');
+      if(!code)return; var txt=code.innerText;
+      function ok(){var o=btn.textContent;btn.textContent='복사됨 ✓';btn.classList.add('done');
+        setTimeout(function(){btn.textContent=o;btn.classList.remove('done')},1400);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){});}
+      else{try{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);ok();}catch(e){}}
+    });
+  });
+
+  /* ---- scroll-spy ---- */
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var map={}; links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var secs=[].slice.call(document.querySelectorAll('section[id]'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(a){a.classList.remove('active')});
+          var a=map[en.target.id]; if(a)a.classList.add('active');
+        }
+      });
+    },{rootMargin:'-15% 0px -70% 0px',threshold:0});
+    secs.forEach(function(s){io.observe(s)});
+  }
+  /* close drawer on nav click (mobile) */
+  links.forEach(function(a){a.addEventListener('click',function(){ if(matchMedia('(max-width:960px)').matches)openMenu(false); })});
+})();
+</script>
